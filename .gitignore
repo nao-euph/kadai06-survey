@@ -1,2 +1,6 @@
 data/survey.csv
 .DS_Store
+data/news.csv
+data/login.json
+data/photo-*.jpg
+config.php
