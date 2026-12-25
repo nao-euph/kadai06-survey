@@ -33,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <p class="sub-lead">10文字以上。ほかのサービスで使っているパスワードは使わないでください。</p>
         <?php if ($error): ?><p class="flash"><?= h($error) ?></p><?php endif; ?>
         <?php if ($line): ?>
-            <p class="flash">下の1行をコピーして、config.php の <code>return '';</code> の行と置き換えて保存してください。</p>
+            <p class="flash">下の1行をコピーして、config.php(公開サーバーでは、公開フォルダの外の kadai06-secret フォルダ)の <code>return '';</code> の行と置き換えて保存してください。</p>
             <textarea rows="3" readonly onclick="this.select()"><?= h($line) ?></textarea>
         <?php else: ?>
             <form class="post-form" method="post">

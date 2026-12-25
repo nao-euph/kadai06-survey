@@ -8,7 +8,7 @@ $messages = [
     "pass"    => "合言葉が違います。",
     "locked"  => "5回間違えたため、ロックしました。15分ほど待ってからお試しください。",
     "input"   => "タイトルと種類を入力してください。",
-    "size"    => "写真が大きすぎます。10MBまでの写真を選んでください。",
+    "size"    => "写真が大きすぎます。" . PHOTO_MAX_MB . "MBまでの写真を選んでください。",
     "image"   => "写真を読み込めませんでした。JPEGかPNGの写真を選んでください。",
 ];
 $msg = $messages[$_GET["msg"] ?? ""] ?? "";
@@ -55,7 +55,8 @@ $msg = $messages[$_GET["msg"] ?? ""] ?? "";
                 <textarea name="body" rows="4" maxlength="200"></textarea>
             </label>
             <label>写真(任意・1枚)
-                <input type="file" name="photo" accept="image/jpeg,image/png">
+                <input type="file" name="photo" accept="image/jpeg,image/png" data-max-mb="<?= PHOTO_MAX_MB ?>" data-max-side="<?= PHOTO_MAX_SIDE ?>">
+                <small class="photo-note" aria-live="polite">JPEGかPNG、<?= PHOTO_MAX_MB ?>MBまで。大きい写真は長い辺<?= PHOTO_MAX_SIDE ?>pxに縮小して送ります。</small>
             </label>
             <label>合言葉
                 <input type="password" name="password" required>
@@ -77,6 +78,54 @@ $msg = $messages[$_GET["msg"] ?? ""] ?? "";
 
         <a class="more" href="index.php#news">トップに戻る</a>
     </main>
+    <script>
+        // 選んだ写真を、送る前にブラウザで縮小する(サーバー側でも確認と縮小をする)
+        const input = document.querySelector('input[name="photo"]');
+        const note = document.querySelector('.photo-note');
+        const button = document.querySelector('.post-form button[type="submit"]');
+
+        input.addEventListener('change', async () => {
+            const file = input.files[0];
+            if (!file) return;
+            const maxSide = Number(input.dataset.maxSide);
+            const maxBytes = Number(input.dataset.maxMb) * 1024 * 1024;
+            const size = (b) => b < 1024 * 1024 ? Math.ceil(b / 1024) + 'KB' : (b / 1024 / 1024).toFixed(1) + 'MB';
+
+            if (!['image/jpeg', 'image/png'].includes(file.type)) {
+                input.value = '';
+                note.textContent = 'JPEGかPNGの写真を選んでください。';
+                return;
+            }
+
+            button.disabled = true; // 縮小が終わるまで送れないようにする
+            note.textContent = '写真を縮小しています…';
+            let result = file;
+            try {
+                const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff'; // 透明な部分は白にする
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
+                const data = new DataTransfer();
+                data.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+                input.files = data.files;
+                result = input.files[0];
+                note.textContent = `${canvas.width}×${canvas.height}px・${size(result.size)} にして送ります(元は ${size(file.size)})。`;
+            } catch (e) {
+                note.textContent = `写真のサイズは ${size(file.size)} です。`;
+            }
+            if (result.size > maxBytes) {
+                input.value = '';
+                note.textContent = `写真が大きすぎます。${input.dataset.maxMb}MBまでの写真を選んでください。`;
+            }
+            button.disabled = false;
+        });
+    </script>
 </body>
 
 </html>

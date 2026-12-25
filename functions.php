@@ -4,6 +4,11 @@ date_default_timezone_set("Asia/Tokyo");
 // お知らせの種類(増やしたいときはここに足す)
 $categories = ["お知らせ", "臨時休業", "期間限定"];
 
+// 写真の制限(変えたいときはここを直す)
+const PHOTO_MAX_MB = 5;          // 受け付ける容量の上限
+const PHOTO_MAX_SIDE = 1200;     // 保存するときの長い辺(px)
+const PHOTO_MAX_PIXELS = 30000000; // 受け付ける画素数の上限
+
 // 保存先
 $file = __DIR__ . "/data/news.csv";
 
@@ -32,9 +37,16 @@ function load_news()
 }
 
 // 合言葉は「暗号化した文字(ハッシュ)」を config.php に入れておく
+// config.php は公開フォルダの外(kadai06-secret)に置く。ないときだけ同じフォルダを見る(自分のパソコン用)
+function config_path()
+{
+    $outside = dirname(__DIR__, 2) . "/kadai06-secret/config.php";
+    return is_file($outside) ? $outside : __DIR__ . "/config.php";
+}
+
 function password_saved()
 {
-    $path = __DIR__ . "/config.php";
+    $path = config_path();
     $hash = is_file($path) ? (string)(require $path) : "";
     // 暗号化されていない文字が入っている場合は、未設定として扱う
     return password_get_info($hash)["algo"] ? $hash : "";
@@ -94,19 +106,19 @@ function save_photo($upload)
     if ($upload["error"] === UPLOAD_ERR_NO_FILE) return ["ok", ""]; // 写真なし
     if ($upload["error"] === UPLOAD_ERR_INI_SIZE || $upload["error"] === UPLOAD_ERR_FORM_SIZE) return ["size", ""];
     if ($upload["error"] !== UPLOAD_ERR_OK || !is_uploaded_file($upload["tmp_name"])) return ["image", ""];
-    if ($upload["size"] > 10 * 1024 * 1024) return ["size", ""];
+    if ($upload["size"] > PHOTO_MAX_MB * 1024 * 1024) return ["size", ""];
 
     // ファイル名ではなく中身を見て、JPEGかPNGかを確かめる
     $info = @getimagesize($upload["tmp_name"]);
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) return ["image", ""];
-    if ($info[0] * $info[1] > 30000000) return ["size", ""];
+    if ($info[0] * $info[1] > PHOTO_MAX_PIXELS) return ["size", ""];
 
     ini_set("memory_limit", "384M");
     $src = $info[2] === IMAGETYPE_PNG ? @imagecreatefrompng($upload["tmp_name"]) : @imagecreatefromjpeg($upload["tmp_name"]);
     if (!$src) return ["image", ""];
 
-    // 長い辺を1600pxまでに縮めて、新しい画像に描き直す(撮影場所などの情報は残らない)
-    $scale = min(1, 1600 / max($info[0], $info[1]));
+    // 長い辺を PHOTO_MAX_SIDE までに縮めて、新しい画像に描き直す(撮影場所などの情報は残らない)
+    $scale = min(1, PHOTO_MAX_SIDE / max($info[0], $info[1]));
     $w = max(1, (int)round($info[0] * $scale));
     $h = max(1, (int)round($info[1] * $scale));
     $img = imagecreatetruecolor($w, $h);
