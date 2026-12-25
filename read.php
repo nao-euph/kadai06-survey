@@ -12,7 +12,7 @@ $news = load_news();
     <title>お知らせ一覧 | リョウテにサバ</title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . "/style.css") ?>">
 </head>
 
 <body class="sub-page">
@@ -27,6 +27,7 @@ $news = load_news();
                 <article class="article" id="n<?= count($news) - $i ?>">
                     <p><time><?= h(date("Y.n.j", strtotime($n["date"]))) ?></time><span class="tag"><?= h($n["category"]) ?></span></p>
                     <h2><?= h($n["title"]) ?></h2>
+                    <?php if (is_photo_name($n["photo"])): ?><img class="article-photo" src="photo.php?f=<?= h($n["photo"]) ?>" alt="<?= h($n["title"]) ?>"><?php endif; ?>
                     <?php if ($n["body"] !== ""): ?><p><?= h($n["body"]) ?></p><?php endif; ?>
                 </article>
             <?php endforeach; ?>

@@ -75,7 +75,7 @@ $insta = "https://www.instagram.com/ryoutenisaba";
                     <li><a href="#shop"><time>場所</time><span>荻窪駅南口から徒歩1分です。</span></a></li>
                 <?php else: ?>
                     <?php foreach (array_slice($news, 0, 3) as $i => $n): ?>
-                        <li><a href="read.php#n<?= count($news) - $i ?>"><time><?= h(date("Y.n.j", strtotime($n["date"]))) ?></time><span><em class="tag"><?= h($n["category"]) ?></em><?= h($n["title"]) ?></span></a></li>
+                        <li><a href="read.php#n<?= count($news) - $i ?>"><time><?= h(date("Y.n.j", strtotime($n["date"]))) ?></time><span><em class="tag"><?= h($n["category"]) ?></em><?= h($n["title"]) ?><?php if (is_photo_name($n["photo"])): ?><img class="news-thumb" src="photo.php?f=<?= h($n["photo"]) ?>" alt=""><?php endif; ?></span></a></li>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </ul>

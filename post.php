@@ -8,6 +8,8 @@ $messages = [
     "pass"    => "合言葉が違います。",
     "locked"  => "5回間違えたため、ロックしました。15分ほど待ってからお試しください。",
     "input"   => "タイトルと種類を入力してください。",
+    "size"    => "写真が大きすぎます。10MBまでの写真を選んでください。",
+    "image"   => "写真を読み込めませんでした。JPEGかPNGの写真を選んでください。",
 ];
 $msg = $messages[$_GET["msg"] ?? ""] ?? "";
 ?>
@@ -21,7 +23,7 @@ $msg = $messages[$_GET["msg"] ?? ""] ?? "";
     <title>お知らせの投稿(お店の人用) | リョウテにサバ</title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . "/style.css") ?>">
 </head>
 
 <body class="sub-page">
@@ -40,7 +42,7 @@ $msg = $messages[$_GET["msg"] ?? ""] ?? "";
             <p class="flash">保存先の data フォルダに書き込めません。フォルダの権限を確認してください。</p>
         <?php endif; ?>
 
-        <form class="post-form" action="write.php" method="post">
+        <form class="post-form" action="write.php" method="post" enctype="multipart/form-data">
             <label>種類
                 <select name="category" required>
                     <?php foreach ($categories as $c): ?><option><?= h($c) ?></option><?php endforeach; ?>
@@ -51,6 +53,9 @@ $msg = $messages[$_GET["msg"] ?? ""] ?? "";
             </label>
             <label>本文(任意・200文字まで)
                 <textarea name="body" rows="4" maxlength="200"></textarea>
+            </label>
+            <label>写真(任意・1枚)
+                <input type="file" name="photo" accept="image/jpeg,image/png">
             </label>
             <label>合言葉
                 <input type="password" name="password" required>

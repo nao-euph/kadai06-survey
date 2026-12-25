@@ -22,8 +22,9 @@ function load_news()
     $fp = fopen($file, "r");
     flock($fp, LOCK_SH);
     while (($row = fgetcsv($fp, null, ",", '"', "")) !== false) {
-        if (count($row) !== 4) continue;
-        $news[] = array_combine(["date", "category", "title", "body"], $row);
+        // 写真がないお知らせは4列、あるお知らせは5列
+        if (count($row) !== 4 && count($row) !== 5) continue;
+        $news[] = array_combine(["date", "category", "title", "body", "photo"], array_pad($row, 5, ""));
     }
     flock($fp, LOCK_UN);
     fclose($fp);
@@ -77,4 +78,49 @@ function check_password($input)
     flock($fp, LOCK_UN);
     fclose($fp);
     return $result;
+}
+
+// 保存した写真の名前かどうかを確かめる(それ以外のファイルは扱わない)
+function is_photo_name($name)
+{
+    return preg_match('/\Aphoto-[0-9a-f]{16}\.jpg\z/', $name) === 1;
+}
+
+// 送られた写真を確かめて、作り直してから data フォルダに保存する
+// 結果は [状態, ファイル名]。状態は "ok" / "size"(大きすぎる) / "image"(画像ではない)
+function save_photo($upload)
+{
+    if (!$upload || is_array($upload["error"])) return ["ok", ""];
+    if ($upload["error"] === UPLOAD_ERR_NO_FILE) return ["ok", ""]; // 写真なし
+    if ($upload["error"] === UPLOAD_ERR_INI_SIZE || $upload["error"] === UPLOAD_ERR_FORM_SIZE) return ["size", ""];
+    if ($upload["error"] !== UPLOAD_ERR_OK || !is_uploaded_file($upload["tmp_name"])) return ["image", ""];
+    if ($upload["size"] > 10 * 1024 * 1024) return ["size", ""];
+
+    // ファイル名ではなく中身を見て、JPEGかPNGかを確かめる
+    $info = @getimagesize($upload["tmp_name"]);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) return ["image", ""];
+    if ($info[0] * $info[1] > 30000000) return ["size", ""];
+
+    ini_set("memory_limit", "384M");
+    $src = $info[2] === IMAGETYPE_PNG ? @imagecreatefrompng($upload["tmp_name"]) : @imagecreatefromjpeg($upload["tmp_name"]);
+    if (!$src) return ["image", ""];
+
+    // 長い辺を1600pxまでに縮めて、新しい画像に描き直す(撮影場所などの情報は残らない)
+    $scale = min(1, 1600 / max($info[0], $info[1]));
+    $w = max(1, (int)round($info[0] * $scale));
+    $h = max(1, (int)round($info[1] * $scale));
+    $img = imagecreatetruecolor($w, $h);
+    imagefill($img, 0, 0, imagecolorallocate($img, 255, 255, 255)); // 透明な部分は白にする
+    imagecopyresampled($img, $src, 0, 0, 0, 0, $w, $h, $info[0], $info[1]);
+
+    // スマホの縦向き写真が横倒しにならないように直す
+    if ($info[2] === IMAGETYPE_JPEG && function_exists("exif_read_data")) {
+        $exif = @exif_read_data($upload["tmp_name"]);
+        $angle = [3 => 180, 6 => -90, 8 => 90][$exif["Orientation"] ?? 0] ?? 0;
+        if ($angle) $img = imagerotate($img, $angle, 0);
+    }
+
+    $name = "photo-" . bin2hex(random_bytes(8)) . ".jpg"; // 名前はサーバーが付け直す
+    if (!imagejpeg($img, __DIR__ . "/data/" . $name, 85)) return ["image", ""];
+    return ["ok", $name];
 }

@@ -20,6 +20,11 @@ function input($key)
     return is_string($v) ? $v : "";
 }
 
+// 写真が大きすぎると、入力内容がまるごと届かない
+if (!$_POST && ($_SERVER["CONTENT_LENGTH"] ?? 0) > 0) {
+    back("size");
+}
+
 // 合言葉を確認する
 $check = check_password(input("password"));
 if ($check !== "ok") {
@@ -37,7 +42,12 @@ if (input("action") === "delete") {
     // 消す行以外を読み込んで、書き直す
     $keep = [];
     while (($row = fgetcsv($fp, null, ",", '"', "")) !== false) {
-        if (count($row) === 4 && $row[0] !== input("date")) $keep[] = $row;
+        if (count($row) !== 4 && count($row) !== 5) continue;
+        if ($row[0] !== input("date")) {
+            $keep[] = $row;
+        } elseif (is_photo_name($row[4] ?? "")) {
+            @unlink(__DIR__ . "/data/" . $row[4]); // 写真も一緒に消す
+        }
     }
     ftruncate($fp, 0);
     rewind($fp);
@@ -54,9 +64,16 @@ if (input("action") === "delete") {
         back("input");
     }
 
+    // 写真があれば確かめて保存する
+    [$status, $photo] = save_photo($_FILES["photo"] ?? null);
+    if ($status !== "ok") {
+        fclose($fp);
+        back($status);
+    }
+
     // CSVの末尾に1行追加
     fseek($fp, 0, SEEK_END);
-    fputcsv($fp, [date("c"), $category, $title, $body], ",", '"', "");
+    fputcsv($fp, [date("c"), $category, $title, $body, $photo], ",", '"', "");
     $result = "saved";
 }
 
