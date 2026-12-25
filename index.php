@@ -90,7 +90,6 @@ $insta = "https://www.instagram.com/ryoutenisaba";
                     <p>ノルウェー産の肉厚なさばを秘伝のタレに漬け込み、<br>焼き上げて、仕上げにバーナーで炙ります。<br>栄養が偏りがちな今だからこそ、<br>たんぱく質をしっかり摂れるさばを、ごはんと一緒に。</p>
                     <a class="more" href="#making">調理風景を見る</a>
                 </div>
-                <span class="mark" aria-hidden="true">流儀</span>
             </div>
             <figure class="wide right reveal photo"><img src="images/shop-saba-rack.jpg" alt="焼き上がって網に並んださば" loading="lazy"></figure>
         </section>
@@ -106,7 +105,6 @@ $insta = "https://www.instagram.com/ryoutenisaba";
                         <dt>栄養</dt><dd>さばは、たんぱく質、DHA、EPA、ビタミンB12、ビタミンDを含む魚です。</dd>
                     </dl>
                 </div>
-                <span class="mark" aria-hidden="true">厨房</span>
             </div>
             <ol class="steps reveal stagger">
                 <li><div class="photo"><img src="images/shop-raw.jpg" alt="網に並べた焼く前のさば" loading="lazy"></div><h3><b>一</b>並べる</h3><p>タレに漬け込んだ身を、網に並べます。</p></li>
@@ -123,7 +121,6 @@ $insta = "https://www.instagram.com/ryoutenisaba";
                     <p class="lead">今日は、どの一杯にしますか。</p>
                     <p>そのままでも、のせて混ぜても。<br>ご飯は大・中・小からお選びいただけます。</p>
                 </div>
-                <span class="mark" aria-hidden="true">献立</span>
             </div>
             <figure class="wide left reveal photo"><img src="images/p-spread.jpg" alt="さばめしと定食が並んだ食卓" loading="lazy"></figure>
 
@@ -161,7 +158,6 @@ $insta = "https://www.instagram.com/ryoutenisaba";
                         <li><h3>トッピング</h3><p>半分ほど食べたら、トッピングを混ぜて。自分だけの組み合わせを探してください。</p></li>
                     </ol>
                 </div>
-                <span class="mark" aria-hidden="true">作法</span>
             </div>
             <figure class="wide right reveal photo"><img src="images/p-bowl.jpg" alt="ごまをふった焼きさばのさばめし" loading="lazy"></figure>
         </section>
@@ -177,7 +173,6 @@ $insta = "https://www.instagram.com/ryoutenisaba";
                     <a class="more" href="tel:0345000540">電話する 03-4500-0540</a>
                     <a class="more" href="<?= $insta ?>" target="_blank" rel="noopener">Instagramを見る</a>
                 </div>
-                <span class="mark" aria-hidden="true">案内</span>
             </div>
             <div class="shop-photos reveal stagger">
                 <div class="photo"><img src="images/shop-exterior.jpg" alt="店舗の外観" loading="lazy"></div>
